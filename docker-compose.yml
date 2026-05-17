@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  # Define el servicio de la base de datos
+  db:
+    # Usa la imagen oficial de PostgreSQL
+    image: postgres:15
+    container_name: dw_mobility
+    
+    # Variables de entorno para crear la BD
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: MobilityDW
+      
+    # Mapeo de puertos: Expone el puerto 5432 del contenedor al puerto 5433 de tu máquina.
+    ports:
+      - "5433:5432"
+      
+    # Volúmenes:
+    volumes:
+      # 1. Monta el script .sql en un directorio especial de Postgres que se ejecuta al iniciar por primera vez.
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      
+      # 2. Monta tus archivos CSV en una carpeta /data dentro del contenedorpara que el script init.sql pueda leerlos.
+      - ./google_mobility_cleaned.csv:/data/google_mobility_cleaned.csv
+      - ./apple_mobility_cleaned.csv:/data/apple_mobility_cleaned.csv
